@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Área do Cliente | Audenia Tracking</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#08111f;--panel:#111e30;--line:#26364d;--text:#eef5ff;--muted:#9aacc3;--teal:#16c7c0;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}header{padding:20px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{margin:0;color:var(--teal);font-size:22px}header small{color:var(--muted)}main{max-width:1100px;margin:25px auto;padding:0 16px}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}.login{max-width:430px;margin:55px auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat b{font-size:24px;display:block;margin-top:8px}.muted{color:var(--muted)}label{display:block;margin:12px 0 6px;color:var(--muted)}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:#081525;color:white}button,.btn{background:var(--teal);color:#052022;border:0;border-radius:9px;padding:12px 16px;font-weight:bold;cursor:pointer}button.secondary{background:#26364d;color:white}button:disabled{opacity:.6}#map{height:360px;border-radius:10px;background:#0a1728}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.tablewrap{overflow:auto}.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#24483f;color:#8ff0ce;font-size:12px}.tag.pending,.tag.expired,.tag.suspended{background:#49352c;color:#ffd1a1}.hidden{display:none!important}.msg{margin-top:12px;color:var(--muted)}.error{color:var(--red)}.top-actions{display:flex;gap:8px;align-items:center}footer{text-align:center;padding:30px;color:var(--muted);font-size:13px}@media(max-width:700px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}#map{height:300px}}
+</style>
+</head>
+<body>
+<header><div><h1>AUDENIA TRACKING</h1><small>Área reservada do cliente</small></div><div class="top-actions"><span id="userLabel" class="muted"></span><button id="logout" class="secondary hidden">Sair</button></div></header>
+<main>
+<section id="loginBox" class="panel login">
+<h2>Entrar na minha conta</h2><p class="muted">Acompanha os teus veículos e consulta as tuas mensalidades.</p>
+<form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required><p><button type="submit" id="loginBtn">Entrar</button></p><div id="loginMsg" class="msg"></div></form>
+<p class="muted">Ainda não tens acesso? Contacta a Audenia para receberes as credenciais.</p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="grid">
+<div class="stat"><span class="muted">Veículos disponíveis</span><b id="vehicleCount">0</b></div>
+<div class="stat"><span class="muted">Assinaturas activas</span><b id="activeCount">0</b></div>
+<div class="stat"><span class="muted">Última actualização</span><b id="lastUpdate" style="font-size:17px">—</b></div>
+</div>
+<div class="panel"><h2>Localização dos veículos</h2><p id="mapNote" class="muted">A localização aparecerá quando o equipamento GPS enviar dados reais.</p><div id="map"></div></div>
+<div class="panel"><h2>Os meus veículos</h2><div class="tablewrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>Estado GPS</th><th>Última posição</th></tr></thead><tbody id="vehicleRows"><tr><td colspan="4">A carregar…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>As minhas mensalidades</h2><div class="tablewrap"><table><thead><tr><th>Plano</th><th>Valor mensal</th><th>Estado</th><th>Válida até</th></tr></thead><tbody id="subscriptionRows"><tr><td colspan="4">A carregar…</td></tr></tbody></table></div></div>
+<div id="globalMsg" class="msg"></div>
+</section>
+</main><footer>© 2026 Audenia Soluções Auto · Audenia Tracking</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SUPABASE_URL="https://ykseorzdpqvivnlgydeh.supabase.co";
+const SUPABASE_KEY="sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const el=id=>document.getElementById(id);
+let map=null,markers=[],refreshHandle=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=v=>v?new Date(v).toLocaleString("pt-AO"):"—";
+const money=v=>Number(v||0).toLocaleString("pt-AO")+" Kz";
+function showMsg(id,t,error=false){el(id).textContent=t;el(id).className="msg"+(error?" error":"")}
+function statusLabel(s){return ({active:"Activa",pending:"Pendente",expired:"Vencida",suspended:"Suspensa",cancelled:"Cancelada"}[s]||s||"—")}
+function initMap(){if(map)return;map=L.map("map").setView([-8.8383,13.2344],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map)}
+async function loadData(){
+ showMsg("globalMsg","A actualizar informação…");
+ const [members,subs,vehicles]=await Promise.all([
+  db.from("company_memberships").select("company_id,role").order("created_at",{ascending:true}),
+  db.from("vehicle_subscriptions").select("id,company_id,vehicle_id,plan_code,monthly_price_kz,status,starts_at,expires_at").order("created_at",{ascending:false}),
+  db.from("Veículos").select("id,company_id,matricula,modelo,imei")
+ ]);
+ for(const r of [members,subs,vehicles])if(r.error){showMsg("globalMsg","Não foi possível carregar os dados: "+r.error.message,true);return}
+ const companyIds=[...new Set((members.data||[]).map(x=>x.company_id))];
+ const ownSubs=(subs.data||[]).filter(x=>companyIds.includes(x.company_id));
+ const ownVehicles=(vehicles.data||[]).filter(x=>companyIds.includes(x.company_id));
+ const active=ownSubs.filter(x=>x.status==="active"&&x.expires_at&&new Date(x.expires_at)>new Date());
+ const permittedIds=new Set(active.map(x=>String(x.vehicle_id)));
+ const visibleVehicles=ownVehicles.filter(v=>permittedIds.has(String(v.id)));
+ let positions=[];
+ if(visibleVehicles.length){
+  const p=await db.from("gps_positions").select("id,vehicle_id,latitude,longitude,speed_kmh,recorded_at,received_at").in("vehicle_id",visibleVehicles.map(v=>v.id)).order("recorded_at",{ascending:false}).limit(300);
+  if(p.error){showMsg("globalMsg","Não foi possível consultar posições: "+p.error.message,true);return}
+  positions=p.data||[];
+ }
+ const latest={};for(const p of positions)if(!latest[p.vehicle_id])latest[p.vehicle_id]=p;
+ el("vehicleCount").textContent=visibleVehicles.length;
+ el("activeCount").textContent=active.length;
+ el("lastUpdate").textContent=new Date().toLocaleTimeString("pt-AO",{hour:"2-digit",minute:"2-digit"});
+ el("vehicleRows").innerHTML=visibleVehicles.map(v=>{const p=latest[v.id];return "<tr><td>"+esc(v.matricula||"—")+"</td><td>"+esc(v.modelo||"—")+"</td><td>"+(p?'<span class="tag">Com posição</span>':'<span class="tag pending">Sem sinal recebido</span>')+"</td><td>"+(p?date(p.recorded_at)+" · "+Number(p.speed_kmh||0)+" km/h":"Ainda sem posição GPS")+"</td></tr>"}).join("")||'<tr><td colspan="4">Não há veículos com assinatura activa e válida neste momento.</td></tr>';
+ el("subscriptionRows").innerHTML=ownSubs.map(s=>{const v=ownVehicles.find(x=>String(x.id)===String(s.vehicle_id));return "<tr><td>"+esc(s.plan_code)+" · "+esc(v?.matricula||"Veículo")+"</td><td>"+money(s.monthly_price_kz)+"</td><td><span class='tag "+esc(s.status)+"'>"+esc(statusLabel(s.status))+"</span></td><td>"+date(s.expires_at)+"</td></tr>"}).join("")||'<tr><td colspan="4">Ainda não existem mensalidades registadas.</td></tr>';
+ initMap();markers.forEach(m=>map.removeLayer(m));markers=[];
+ const valid=positions.filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ valid.forEach(p=>{const v=visibleVehicles.find(x=>String(x.id)===String(p.vehicle_id));const marker=L.marker([Number(p.latitude),Number(p.longitude)]).addTo(map).bindPopup("<b>"+esc(v?.matricula||"Veículo")+"</b><br>"+date(p.recorded_at)+"<br>"+Number(p.speed_kmh||0)+" km/h");markers.push(marker)});
+ if(markers.length){const group=L.featureGroup(markers);map.fitBounds(group.getBounds().pad(.2));el("mapNote").textContent="A mostrar as últimas posições recebidas dos equipamentos."}
+ else el("mapNote").textContent="Ainda não foram recebidas posições GPS. A localização só ficará disponível depois de ligar e configurar o equipamento.";
+ showMsg("globalMsg","Informação actualizada.");
+}
+async function showSession(session){
+ if(!session){el("loginBox").classList.remove("hidden");el("dashboard").classList.add("hidden");el("logout").classList.add("hidden");el("userLabel").textContent="";if(refreshHandle)clearInterval(refreshHandle);return}
+ el("loginBox").classList.add("hidden");el("dashboard").classList.remove("hidden");el("logout").classList.remove("hidden");el("userLabel").textContent=session.user.email||"Cliente";
+ await loadData();if(refreshHandle)clearInterval(refreshHandle);refreshHandle=setInterval(loadData,60000);
+}
+el("loginForm").addEventListener("submit",async e=>{e.preventDefault();el("loginBtn").disabled=true;showMsg("loginMsg","A validar acesso…");const {data,error}=await db.auth.signInWithPassword({email:el("email").value.trim(),password:el("password").value});el("loginBtn").disabled=false;if(error){showMsg("loginMsg","Não foi possível entrar: "+error.message,true);return}await showSession(data.session)});
+el("logout").addEventListener("click",async()=>{await db.auth.signOut();await showSession(null)});
+db.auth.getSession().then(({data})=>showSession(data.session));
+</script></body></html>
