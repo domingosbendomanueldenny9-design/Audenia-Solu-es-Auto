@@ -1,10 +1,15 @@
 <!doctype html>
-<html lang="pt-AO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Formação Automóvel | Audenia Soluções Auto</title>
 <meta name="description" content="Formações profissionais na área automóvel da Audenia Soluções Auto.">
 <style>
-:root{--navy:#071b35;--blue:#0878c9;--ink:#1b2b40;--muted:#63738a;--line:#dce6f0}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8fc;color:var(--ink);line-height:1.6}header{background:var(--navy);padding:20px 5%}header a{color:white;text-decoration:none;font-weight:bold}main{max-width:1000px;margin:38px auto;padding:0 18px}.intro{text-align:center;margin-bottom:28px}.intro h1{color:var(--navy);font-size:clamp(28px,5vw,42px);margin:0}.intro p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card,.formbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 25px #0a2b5010}.card h2{color:var(--navy);font-size:20px;margin:5px 0}.price{color:var(--blue);font-weight:bold}.formbox{margin-top:26px}.formbox h2{color:var(--navy);margin-top:0}label{display:block;font-weight:bold;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7e4;border-radius:8px;font:inherit}button{margin-top:16px;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:bold;font-size:15px;width:100%}.note{color:var(--muted);font-size:13px}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
-</style></head><body><header><a href="index.html">← AUDENIA SOLUÇÕES AUTO</a></header><main>
+:root{--navy:#071b35;--blue:#0878c9;--ink:#1b2b40;--muted:#63738a;--line:#dce6f0}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8fc;color:var(--ink);line-height:1.6}header{background:var(--navy);padding:20px 5%}header a{color:white;text-decoration:none;font-weight:bold}main{max-width:1000px;margin:38px auto;padding:0 18px}.intro{text-align:center;margin-bottom:28px}.intro h1{color:var(--navy);font-size:clamp(28px,5vw,42px);margin:0}.intro p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.card,.formbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 25px #0a2b5010}.card h2{color:var(--navy);font-size:20px;margin:5px 0}.price{color:var(--blue);font-weight:bold}.formbox{margin-top:26px}.formbox h2{color:var(--navy);margin-top:0}label{display:block;font-weight:bold;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7e4;border-radius:8px;font:inherit}button{margin-top:16px;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:bold;font-size:15px;width:100%;cursor:pointer}.note{color:var(--muted);font-size:13px}.status{margin-top:14px;padding:12px;border-radius:8px;background:#edf7ff;color:#12436a;display:none}.status.error{background:#fff1f0;color:#922b21}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body><header><a href="index.html">← AUDENIA SOLUÇÕES AUTO</a></header><main>
 <section class="intro"><h1>Formação Automóvel</h1><p>Formações orientadas para desenvolver competências técnicas na área automóvel.</p></section>
 <section class="grid">
 <article class="card"><h2>Electricidade Automóvel</h2><p>Fundamentos eléctricos, circuitos, alimentação, arranque e carga.</p><p class="price">Valor indicado: 20.000 Kz</p></article>
@@ -12,7 +17,49 @@
 <article class="card"><h2>Electrónica Automóvel</h2><p>Sensores, actuadores, unidades electrónicas e diagnóstico de sistemas.</p><p class="price">Valor indicado: 20.000 Kz</p></article>
 <article class="card"><h2>Montagem de GPS</h2><p>Instalação, alimentação, configuração e noções de rastreamento veicular.</p><p class="price">Valor indicado: 15.000 Kz</p></article>
 </section>
-<section class="formbox" id="inscricao"><h2>Solicitar informações / inscrição</h2><p>Envie o pedido pelo WhatsApp para confirmar calendário, vagas, duração e condições.</p>
-<form id="apply"><label for="nome">Nome completo</label><input id="nome" required placeholder="O seu nome"><label for="telefone">Contacto telefónico</label><input id="telefone" required placeholder="O seu número"><label for="curso">Curso pretendido</label><select id="curso"><option>Electricidade Automóvel</option><option>Diagnóstico Electrónico</option><option>Electrónica Automóvel</option><option>Montagem de GPS</option></select><label for="mensagem">Mensagem (opcional)</label><textarea id="mensagem" rows="3" placeholder="Escreva a sua dúvida..."></textarea><button type="submit">Enviar pedido pelo WhatsApp</button></form>
-<p class="note">O envio não confirma matrícula nem pagamento. A inscrição será confirmada directamente pela Audenia.</p></section></main><footer>© 2026 Audenia Soluções Auto · Angola</footer>
-<script>document.getElementById('apply').addEventListener('submit',function(e){e.preventDefault();const n=document.getElementById('nome').value.trim(),t=document.getElementById('telefone').value.trim(),c=document.getElementById('curso').value,m=document.getElementById('mensagem').value.trim();const msg='Olá, Audenia. Pretendo informações/inscrição. Nome: '+n+'. Contacto: '+t+'. Curso: '+c+'. '+m;window.open('https://wa.me/244929389415?text='+encodeURIComponent(msg),'_blank','noopener');});</script></body></html>
+<section class="formbox" id="inscricao"><h2>Solicitar informações / inscrição</h2><p>Preencha os dados para enviar um pedido de inscrição à secretaria académica Audenia.</p>
+<form id="apply">
+<label for="nome">Nome completo</label><input id="nome" name="nome" required minlength="3" maxlength="150" autocomplete="name" placeholder="O seu nome completo">
+<label for="telefone">Contacto telefónico</label><input id="telefone" name="telefone" required minlength="6" maxlength="40" autocomplete="tel" placeholder="O seu número">
+<label for="email">E-mail (opcional)</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="seuemail@exemplo.com">
+<label for="curso">Curso pretendido</label><select id="curso" name="curso" required><option value="">A carregar cursos...</option></select>
+<label for="mensagem">Mensagem (opcional)</label><textarea id="mensagem" name="mensagem" rows="3" maxlength="2000" placeholder="Escreva a sua dúvida..."></textarea>
+<button id="submit" type="submit">Enviar pedido de inscrição</button></form>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<p class="note">Este formulário regista um pedido de inscrição, não confirma matrícula nem pagamento. A equipa Audenia entrará em contacto para confirmar calendário, vagas e condições.</p></section></main><footer>© 2026 Audenia Soluções Auto · Angola</footer>
+<script>
+(function(){
+ const SUPABASE_URL='https://ykseorzdpqvivnlgydeh.supabase.co';
+ const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlrc2VvcnpkcHF2aXZubGd5ZGVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MjI2NDYsImV4cCI6MjExMTk5ODY0Nn0.403vMzPIaee_REuJcKY9hv1mNgd3xscACbrzCrWHQVs';
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const form=document.getElementById('apply'),courseSelect=document.getElementById('curso'),statusBox=document.getElementById('status'),submit=document.getElementById('submit');
+ function show(message,error){statusBox.textContent=message;statusBox.style.display='block';statusBox.classList.toggle('error',!!error);}
+ async function loadCourses(){
+   const {data,error}=await client.from('academic_courses').select('id,name').eq('is_active',true).order('name');
+   if(error){courseSelect.innerHTML='<option value="">Não foi possível carregar os cursos</option>';show('Não foi possível carregar a lista de cursos. Tente novamente mais tarde.',true);return;}
+   courseSelect.innerHTML='<option value="">Seleccione um curso</option>';
+   (data||[]).forEach(course=>{const option=document.createElement('option');option.value=course.id;option.textContent=course.name;courseSelect.appendChild(option);});
+ }
+ form.addEventListener('submit',async function(event){
+   event.preventDefault();statusBox.style.display='none';
+   if(!form.reportValidity())return;
+   submit.disabled=true;submit.textContent='A enviar pedido...';
+   const payload={
+     full_name:document.getElementById('nome').value.trim(),
+     phone:document.getElementById('telefone').value.trim(),
+     email:document.getElementById('email').value.trim()||null,
+     course_id:courseSelect.value,
+     message:document.getElementById('mensagem').value.trim()||null
+   };
+   try{
+     const {error}=await client.from('academic_applications').insert(payload);
+     if(error)throw error;
+     form.reset();show('Pedido registado com sucesso! A secretaria da Audenia entrará em contacto. Guarde o seu telefone disponível.');
+   }catch(error){
+     console.error('Erro ao registar pedido académico:',error);
+     show('Não foi possível registar o pedido neste momento. Verifique a ligação e tente novamente. Se persistir, contacte a Audenia pelo WhatsApp 929 389 415.',true);
+   }finally{submit.disabled=false;submit.textContent='Enviar pedido de inscrição';}
+ });
+ loadCourses();
+})();
+</script></body></html>
