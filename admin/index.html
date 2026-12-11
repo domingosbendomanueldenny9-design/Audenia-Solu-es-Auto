@@ -41,7 +41,7 @@ footer{text-align:center;color:var(--muted);padding:28px 12px;font-size:12px}
 <div class="stat"><strong id="applicationsCount">—</strong><span>Inscrições recebidas</span></div>
 <div class="stat"><strong id="studentsCount">—</strong><span>Alunos registados</span></div>
 <div class="stat"><strong id="academicPaymentsCount">—</strong><span>Pagamentos de formação</span></div>
-<div class="stat"><strong id="subscriptionPaymentsCount">—</strong><span>Pagamentos de serviços</span></div>
+
 </div>
 <div class="notice">Os valores apresentados vêm da base de dados. Nenhum cliente, inscrição ou pagamento de demonstração foi criado.</div>
 <nav>
@@ -50,7 +50,7 @@ footer{text-align:center;color:var(--muted);padding:28px 12px;font-size:12px}
 <section data-tab="applications" class="active"><div class="panel"><h2>Inscrições recebidas</h2><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Curso</th><th>Estado</th><th>Data</th></tr></thead><tbody id="applicationsRows"><tr><td colspan="5">A carregar…</td></tr></tbody></table></div></div></section>
 <section data-tab="courses"><div class="panel"><h2>Formações publicadas</h2><div class="table-wrap"><table><thead><tr><th>Curso</th><th>Duração</th><th>Mensalidade</th><th>Estado</th></tr></thead><tbody id="coursesRows"></tbody></table></div></div></section>
 <section data-tab="students"><div class="panel"><h2>Alunos registados</h2><div class="table-wrap"><table><thead><tr><th>N.º</th><th>Nome</th><th>Telefone</th><th>Estado</th></tr></thead><tbody id="studentsRows"></tbody></table></div></div></section>
-<section data-tab="finance"><div class="panel"><h2>Movimentos financeiros</h2><p class="muted">Registos reais existentes na base de dados. A confirmação de pagamentos deve ser feita após validação do comprovativo.</p><h3>Pagamentos de formação</h3><div class="table-wrap"><table><thead><tr><th>Referência</th><th>Valor</th><th>Vencimento</th><th>Estado</th><th>Pagamento</th></tr></thead><tbody id="academicFinanceRows"></tbody></table></div><h3 style="margin-top:24px">Pagamentos de serviços automóveis</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Estado</th><th>Data</th></tr></thead><tbody id="serviceFinanceRows"></tbody></table></div></div></section>
+<section data-tab="finance"><div class="panel"><h2>Movimentos financeiros</h2><p class="muted">Registos reais existentes na base de dados. A confirmação de pagamentos deve ser feita após validação do comprovativo.</p><h3>Pagamentos de formação</h3><div class="table-wrap"><table><thead><tr><th>Referência</th><th>Valor</th><th>Vencimento</th><th>Estado</th><th>Pagamento</th></tr></thead><tbody id="academicFinanceRows"></tbody></table></div></div></section>
 <p id="dashboardMessage" class="muted" role="status"></p>
 </div>
 </main><footer>© 2026 Audenia Soluções Auto · Área reservada</footer>
@@ -68,31 +68,26 @@ function message(s,isError=false){$('dashboardMessage').textContent=s;$('dashboa
 async function showDashboard(session){
  $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
  const uid=session.user.id;
- const [academic,platform]=await Promise.all([
-  db.from('academic_admins').select('role,full_name').eq('user_id',uid).maybeSingle(),
-  db.from('platform_admins').select('user_id').eq('user_id',uid).maybeSingle()
- ]);
- const isAcademic=!!academic.data, isPlatform=!!platform.data;
- if(academic.error||platform.error){message('Não foi possível validar as permissões. Contacte o responsável técnico.',true);return}
- if(!isAcademic&&!isPlatform){await db.auth.signOut();$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('logout').classList.add('hidden');$('loginMessage').textContent='Acesso recusado: esta conta não está autorizada como administradora.';return}
- message('Sessão autorizada'+(academic.data?.full_name?' — '+academic.data.full_name:'')+'.');
- await loadData(isAcademic,isPlatform);
+ const {data:academic,error}=await db.from('academic_admins').select('role,full_name').eq('user_id',uid).maybeSingle();
+ if(error){message('Não foi possível validar as permissões. Contacte o responsável técnico.',true);return}
+ if(!academic){await db.auth.signOut();$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('logout').classList.add('hidden');$('loginMessage').textContent='Acesso recusado: esta conta não está autorizada para administrar o site principal.';return}
+ message('Sessão autorizada'+(academic.full_name?' — '+academic.full_name:'')+'.');
+ await loadData();
 }
-async function loadData(isAcademic,isPlatform){
- const appQ=isAcademic?db.from('academic_applications').select('full_name,phone,status,created_at,course_id').order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null});
- const courseQ=isAcademic?db.from('academic_courses').select('id,name,duration,monthly_fee_kz,is_active').order('name'):Promise.resolve({data:[],error:null});
- const studentQ=isAcademic?db.from('academic_students').select('student_number,full_name,phone,status').order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null});
- const payQ=isAcademic?db.from('academic_payments').select('reference_month,amount_kz,due_date,status,paid_at').order('due_date',{ascending:false}).limit(100):Promise.resolve({data:[],error:null});
- const serviceQ=isPlatform?db.from('subscription_payments').select('company_id,amount_kz,months_paid,status,submitted_at').order('submitted_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null});
- const [a,c,s,p,v]=await Promise.all([appQ,courseQ,studentQ,payQ,serviceQ]);
- const errs=[a,c,s,p,v].filter(x=>x.error);if(errs.length)message('Algumas informações não puderam ser carregadas. Verifique as permissões e políticas da base de dados.',true);
- $('applicationsCount').textContent=a.data?.length??'—';$('studentsCount').textContent=s.data?.length??'—';$('academicPaymentsCount').textContent=p.data?.length??'—';$('subscriptionPaymentsCount').textContent=v.data?.length??'—';
+async function loadData(){
+ const appQ=db.from('academic_applications').select('full_name,phone,status,created_at,course_id').order('created_at',{ascending:false}).limit(100);
+ const courseQ=db.from('academic_courses').select('id,name,duration,monthly_fee_kz,is_active').order('name');
+ const studentQ=db.from('academic_students').select('student_number,full_name,phone,status').order('created_at',{ascending:false}).limit(100);
+ const payQ=db.from('academic_payments').select('reference_month,amount_kz,due_date,status,paid_at').order('due_date',{ascending:false}).limit(100);
+ const [a,c,s,p]=await Promise.all([appQ,courseQ,studentQ,payQ]);
+ const errs=[a,c,s,p].filter(x=>x.error);if(errs.length)message('Algumas informações não puderam ser carregadas. Verifique as permissões e políticas da base de dados.',true);
+ $('applicationsCount').textContent=a.data?.length??'—';$('studentsCount').textContent=s.data?.length??'—';$('academicPaymentsCount').textContent=p.data?.length??'—';
  const names=Object.fromEntries((c.data||[]).map(x=>[x.id,x.name]));
  rows('applicationsRows',a.data||[],[x=>x.full_name,x=>x.phone,x=>names[x.course_id]||'Por associar',x=>x.status,x=>date(x.created_at)],'Ainda não existem inscrições.');
  rows('coursesRows',c.data||[],[x=>x.name,x=>x.duration, x=>fmt(x.monthly_fee_kz),x=>x.is_active?'Activo':'Inactivo'],'Ainda não existem formações.');
  rows('studentsRows',s.data||[],[x=>x.student_number,x=>x.full_name,x=>x.phone,x=>x.status],'Ainda não existem alunos registados.');
  rows('academicFinanceRows',p.data||[],[x=>date(x.reference_month),x=>fmt(x.amount_kz),x=>date(x.due_date),x=>x.status,x=>date(x.paid_at)],'Não existem pagamentos de formação registados.');
- rows('serviceFinanceRows',v.data||[],[x=>x.company_id,x=>fmt(x.amount_kz),x=>x.months_paid,x=>x.status,x=>date(x.submitted_at)],'Não existem pagamentos de serviços registados.');
+
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='A validar acesso…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').textContent='Não foi possível entrar. Confirme o e-mail e a palavra-passe.';return}await showDashboard(data.session)});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();location.reload()});
