@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audenia | Administração Académica</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--line:#263750;--teal:#16c7c0;--muted:#9aabc0;--white:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:22px max(18px,calc((100% - 1120px)/2));background:#101b2c;border-bottom:1px solid var(--line)}.brand{color:var(--teal);font-weight:800;letter-spacing:.08em}.wrap{max-width:1120px;margin:auto;padding:22px 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0}.muted{color:var(--muted)}h1{font-size:25px;margin:8px 0}h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0b1525;color:white;font:inherit}button{border:0;border-radius:9px;padding:11px 15px;background:var(--teal);color:#062326;font-weight:750;cursor:pointer;margin:5px 5px 5px 0}.secondary{background:#25364e;color:white}.danger{background:#6c2935;color:white}.nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.nav button.active{outline:2px solid var(--teal)}.hidden{display:none!important}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:540px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}.notice{padding:12px;border-radius:9px;background:#1b3040;color:#bdebe7;margin:12px 0}#message{white-space:pre-wrap}.stat{font-size:26px;font-weight:800;color:var(--teal)}footer{text-align:center;color:var(--muted);padding:30px}
+</style></head>
+<body>
+<header><div class="brand">AUDENIA SOLUÇÕES AUTO</div><h1>Sistema Académico</h1><div class="muted">Área reservada à Direcção e equipa autorizada</div></header>
+<main class="wrap">
+<div id="login" class="card" style="max-width:480px;margin:35px auto">
+<h2>Acesso à administração</h2><p class="muted">Entre com a conta autorizada pela Direcção.</p>
+<label>E-mail</label><input id="email" type="email" autocomplete="username" placeholder="email@exemplo.com">
+<label>Palavra-passe</label><input id="password" type="password" autocomplete="current-password" placeholder="A sua palavra-passe">
+<button id="loginBtn">Entrar</button><div id="loginMsg" class="notice hidden"></div>
+</div>
+<div id="app" class="hidden">
+<div class="row grid">
+<div class="card"><div class="muted">Alunos registados</div><div id="studentCount" class="stat">—</div></div>
+<div class="card"><div class="muted">Cursos activos</div><div id="courseCount" class="stat">—</div></div>
+<div class="card"><div class="muted">Matrículas activas</div><div id="enrollCount" class="stat">—</div></div>
+</div>
+<div class="nav">
+<button class="active" data-tab="students">Alunos</button><button data-tab="courses" class="secondary">Cursos</button><button data-tab="enrollments" class="secondary">Matrículas</button><button data-tab="payments" class="secondary">Mensalidades</button><button data-tab="grades" class="secondary">Notas (0–20)</button><button data-tab="certificates" class="secondary">Certificados</button><button id="logout" class="danger">Sair</button>
+</div>
+<div id="students" class="section card"><h2>Registar aluno</h2><form id="studentForm"><div class="grid">
+<div><label>N.º de aluno</label><input name="student_number" required placeholder="AUD-2026-001"></div>
+<div><label>Nome completo</label><input name="full_name" required></div>
+<div><label>Data de nascimento</label><input name="birth_date" type="date"></div>
+<div><label>Telefone</label><input name="phone" type="tel"></div>
+<div><label>E-mail</label><input name="email" type="email"></div>
+<div><label>Morada</label><input name="address"></div>
+<div><label>Encarregado</label><input name="guardian_name"></div>
+<div><label>Telefone do encarregado</label><input name="guardian_phone"></div></div><button>Guardar aluno</button></form><h2 style="margin-top:24px">Lista de alunos</h2><div class="tablewrap"><table><thead><tr><th>N.º</th><th>Nome</th><th>Telefone</th><th>Estado</th></tr></thead><tbody id="studentsRows"></tbody></table></div></div>
+<div id="courses" class="section card hidden"><h2>Cadastrar curso</h2><form id="courseForm"><div class="grid"><div><label>Código</label><input name="code" required placeholder="MEC-01"></div><div><label>Nome do curso</label><input name="name" required placeholder="Mecânica Automóvel"></div><div><label>Duração</label><input name="duration" placeholder="6 meses"></div><div><label>Mensalidade (Kz)</label><input name="monthly_fee_kz" type="number" min="0" value="0"></div></div><label>Descrição</label><textarea name="description" rows="2"></textarea><button>Guardar curso</button></form><h2 style="margin-top:24px">Cursos disponíveis</h2><div class="tablewrap"><table><thead><tr><th>Código</th><th>Curso</th><th>Duração</th><th>Mensalidade</th></tr></thead><tbody id="coursesRows"></tbody></table></div></div>
+<div id="enrollments" class="section card hidden"><h2>Nova matrícula</h2><form id="enrollForm"><div class="grid"><div><label>Aluno</label><select name="student_id" id="studentSelect" required></select></div><div><label>Curso</label><select name="course_id" id="courseSelect" required></select></div><div><label>Ano lectivo</label><input name="academic_year" placeholder="2026/2027"></div><div><label>Mensalidade acordada (Kz)</label><input name="agreed_monthly_fee_kz" type="number" min="0" value="0"></div><div><label>Data de início</label><input name="start_date" type="date"></div></div><button>Criar matrícula</button></form><h2 style="margin-top:24px">Matrículas</h2><div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Curso</th><th>Ano</th><th>Estado</th></tr></thead><tbody id="enrollRows"></tbody></table></div></div>
+<div id="payments" class="section card hidden"><h2>Registar mensalidade</h2><form id="paymentForm"><div class="grid"><div><label>Matrícula</label><select name="enrollment_id" id="paymentEnroll" required></select></div><div><label>Mês de referência</label><input name="reference_month" type="date" required></div><div><label>Valor (Kz)</label><input name="amount_kz" type="number" min="1" required></div><div><label>Data limite</label><input name="due_date" type="date"></div><div><label>Forma de pagamento</label><select name="payment_method"><option value="">Seleccionar</option><option>Numerário</option><option>Transferência</option><option>Multicaixa Express</option><option>Depósito</option></select></div><div><label>Estado</label><select name="status"><option value="pending">Pendente</option><option value="confirmed">Confirmado</option></select></div></div><label>Referência / observação</label><input name="payment_reference"><button>Guardar mensalidade</button></form><h2 style="margin-top:24px">Registos de pagamento</h2><div class="tablewrap"><table><thead><tr><th>Aluno / matrícula</th><th>Mês</th><th>Valor</th><th>Estado</th></tr></thead><tbody id="paymentsRows"></tbody></table></div></div>
+<div id="grades" class="section card hidden"><h2>Lançar avaliação (escala de 0 a 20 valores)</h2><p class="muted">A grelha distribui os 20 valores em teoria (6), exercícios (4), prática (6) e segurança/organização (4).</p><form id="gradeForm"><div class="grid"><div><label>Matrícula</label><select name="enrollment_id" id="gradeEnroll" required></select></div><div><label>Módulo / disciplina</label><input name="module_name" required></div><div><label>Trimestre / período</label><input name="academic_term" placeholder="1.º Trimestre"></div><div><label>Teoria (0–6)</label><input name="theory_score" type="number" min="0" max="6" step=".25" value="0"></div><div><label>Exercícios (0–4)</label><input name="exercises_score" type="number" min="0" max="4" step=".25" value="0"></div><div><label>Prática (0–6)</label><input name="practical_score" type="number" min="0" max="6" step=".25" value="0"></div><div><label>Segurança (0–4)</label><input name="safety_score" type="number" min="0" max="4" step=".25" value="0"></div></div><button>Guardar avaliação</button></form><h2 style="margin-top:24px">Notas lançadas</h2><div class="tablewrap"><table><thead><tr><th>Aluno</th><th>Módulo</th><th>Período</th><th>Nota / 20</th></tr></thead><tbody id="gradesRows"></tbody></table></div></div>
+<div id="certificates" class="section card hidden"><h2>Emitir certificado</h2><form id="certificateForm"><div class="grid"><div><label>Matrícula concluída</label><select name="enrollment_id" id="certEnroll" required></select></div><div><label>N.º do certificado</label><input name="certificate_number" required placeholder="AUD-CERT-2026-001"></div><div><label>Nota final (0–20)</label><input name="final_score" type="number" min="0" max="20" step=".25" required></div><div><label>Classificação</label><select name="classification"><option>Excelente</option><option>Bom</option><option>Suficiente</option><option>Insuficiente</option></select></div></div><button>Emitir certificado</button></form><h2 style="margin-top:24px">Certificados emitidos</h2><div class="tablewrap"><table><thead><tr><th>N.º</th><th>Aluno</th><th>Nota</th><th>Classificação</th><th>Data</th></tr></thead><tbody id="certRows"></tbody></table></div><p class="muted">Os certificados emitidos por este sistema são registos internos da Audenia. A validade oficial depende do licenciamento e reconhecimento aplicáveis.</p></div>
+<div id="message" class="notice hidden"></div>
+</div></main><footer>© 2026 Audenia Soluções Auto · Sistema Académico</footer>
+<script>
+const SUPABASE_URL='https://ykseorzdpqvivnlgydeh.supabase.co';
+const SUPABASE_KEY='sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let lists={students:[],courses:[],enrollments:[]};
+const $=id=>document.getElementById(id);
+function msg(text,where='message'){const el=$(where);el.textContent=text;el.classList.remove('hidden');}
+function hide(id){$(id).classList.add('hidden')}
+function val(form,name){return form.elements[name].value.trim()}
+function formData(form,fields){const o={};fields.forEach(k=>{const v=form.elements[k].value.trim();o[k]=v===''?null:v});return o}
+async function ensureStaff(){const {data:{user}}=await db.auth.getUser();if(!user)return false;const {data,error}=await db.from('academic_admins').select('full_name,role').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data)throw new Error('Esta conta ainda não foi autorizada na administração académica. Contacte a Direcção.');return data}
+async function loadAll(){
+ const [s,c,e,p,g,cert]=await Promise.all([
+ db.from('academic_students').select('*').order('created_at',{ascending:false}),
+ db.from('academic_courses').select('*').order('name'),
+ db.from('academic_enrollments').select('*,academic_students(full_name,student_number),academic_courses(name)').order('created_at',{ascending:false}),
+ db.from('academic_payments').select('*,academic_enrollments(academic_students(full_name),academic_courses(name))').order('created_at',{ascending:false}),
+ db.from('academic_grades').select('*,academic_enrollments(academic_students(full_name))').order('assessed_at',{ascending:false}),
+ db.from('academic_certificates').select('*,academic_enrollments(academic_students(full_name))').order('issued_at',{ascending:false})
+ ]);
+ for(const x of [s,c,e,p,g,cert])if(x.error)throw x.error;
+ lists={students:s.data,courses:c.data,enrollments:e.data};
+ $('studentCount').textContent=s.data.length;$('courseCount').textContent=c.data.filter(x=>x.is_active).length;$('enrollCount').textContent=e.data.filter(x=>x.status==='active').length;
+ $('studentsRows').innerHTML=s.data.map(x=>'<tr><td>'+esc(x.student_number)+'</td><td>'+esc(x.full_name)+'</td><td>'+esc(x.phone||'—')+'</td><td>'+esc(x.status)+'</td></tr>').join('');
+ $('coursesRows').innerHTML=c.data.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.duration||'—')+'</td><td>'+Number(x.monthly_fee_kz).toLocaleString('pt-PT')+' Kz</td></tr>').join('');
+ $('enrollRows').innerHTML=e.data.map(x=>'<tr><td>'+esc(x.academic_students?.full_name||'—')+'</td><td>'+esc(x.academic_courses?.name||'—')+'</td><td>'+esc(x.academic_year||'—')+'</td><td>'+esc(x.status)+'</td></tr>').join('');
+ $('paymentsRows').innerHTML=p.data.map(x=>'<tr><td>'+esc(x.academic_enrollments?.academic_students?.full_name||'—')+'</td><td>'+esc(x.reference_month)+'</td><td>'+Number(x.amount_kz).toLocaleString('pt-PT')+' Kz</td><td>'+esc(x.status)+'</td></tr>').join('');
+ $('gradesRows').innerHTML=g.data.map(x=>'<tr><td>'+esc(x.academic_enrollments?.academic_students?.full_name||'—')+'</td><td>'+esc(x.module_name)+'</td><td>'+esc(x.academic_term||'—')+'</td><td><b>'+Number(x.total_score).toFixed(2)+'</b></td></tr>').join('');
+ $('certRows').innerHTML=cert.data.map(x=>'<tr><td>'+esc(x.certificate_number)+'</td><td>'+esc(x.academic_enrollments?.academic_students?.full_name||'—')+'</td><td>'+Number(x.final_score).toFixed(2)+'</td><td>'+esc(x.classification)+'</td><td>'+esc(x.issued_at)+'</td></tr>').join('');
+ $('studentSelect').innerHTML=s.data.map(x=>'<option value="'+x.id+'">'+esc(x.student_number+' — '+x.full_name)+'</option>').join('');
+ $('courseSelect').innerHTML=c.data.filter(x=>x.is_active).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ const opts=e.data.map(x=>'<option value="'+x.id+'">'+esc(x.academic_students?.full_name+' — '+x.academic_courses?.name)+'</option>').join('');
+ ['paymentEnroll','gradeEnroll','certEnroll'].forEach(id=>$(id).innerHTML=opts);
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function insert(form,table,fields){const payload=formData(form,fields);if(table==='academic_enrollments'&&!payload.start_date)payload.start_date=new Date().toISOString().slice(0,10);if(table==='academic_payments'&&payload.status==='confirmed')payload.paid_at=new Date().toISOString();if(table==='academic_payments')payload.created_by=(await db.auth.getUser()).data.user.id;const {error}=await db.from(table).insert(payload);if(error)throw error;form.reset();await loadAll();msg('Registo guardado com sucesso.');}
+$('loginBtn').onclick=async()=>{hide('loginMsg');try{const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;await ensureStaff();$('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll()}catch(e){msg(e.message,'loginMsg');await db.auth.signOut()}};
+$('logout').onclick=async()=>{await db.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden')};
+document.querySelectorAll('.nav button[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.section').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('.nav button[data-tab]').forEach(x=>{x.classList.toggle('active',x===b);x.classList.toggle('secondary',x!==b)})});
+$('studentForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_students',['student_number','full_name','birth_date','phone','email','address','guardian_name','guardian_phone'])}catch(e){msg(e.message)}};
+$('courseForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_courses',['code','name','duration','monthly_fee_kz','description'])}catch(e){msg(e.message)}};
+$('enrollForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_enrollments',['student_id','course_id','start_date','academic_year','agreed_monthly_fee_kz'])}catch(e){msg(e.message)}};
+$('paymentForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_payments',['enrollment_id','reference_month','amount_kz','due_date','payment_method','payment_reference','status'])}catch(e){msg(e.message)}};
+$('gradeForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_grades',['enrollment_id','module_name','academic_term','theory_score','exercises_score','practical_score','safety_score'])}catch(e){msg(e.message)}};
+$('certificateForm').onsubmit=async ev=>{ev.preventDefault();try{await insert(ev.target,'academic_certificates',['enrollment_id','certificate_number','final_score','classification'])}catch(e){msg(e.message)}};
+db.auth.getSession().then(async({data})=>{if(data.session){try{await ensureStaff();$('login').classList.add('hidden');$('app').classList.remove('hidden');await loadAll()}catch(e){msg(e.message,'loginMsg');await db.auth.signOut()}}});
+</script></body></html>
