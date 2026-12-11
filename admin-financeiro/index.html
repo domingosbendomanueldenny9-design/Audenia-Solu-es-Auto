@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b3d">
+<title>Audenia Financeiro | Painel da Secretaria</title>
+<style>
+:root{--navy:#071b3d;--blue:#1257a6;--ink:#14233b;--muted:#68778d;--line:#e2e9f2;--bg:#f3f6fb;--green:#16845b;--red:#bd3442;--amber:#a66b08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,Helvetica,sans-serif;color:var(--ink)}button,input{font:inherit}.top{background:linear-gradient(120deg,#061735,#123d73);color:#fff;padding:22px 5vw}.top small{color:#b9d7f6;letter-spacing:.08em;text-transform:uppercase}.top h1{margin:5px 0;font-size:clamp(23px,4vw,32px)}.top p{margin:0;color:#d7e8fa}.wrap{max-width:1180px;margin:26px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px #10284a0b}.login{max-width:430px;margin:7vh auto}.field{display:block;margin:14px 0}.field span{display:block;font-weight:700;margin-bottom:6px}.field input,.search{width:100%;padding:12px 13px;border:1px solid #cdd8e6;border-radius:9px;background:#fff;color:var(--ink)}button{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#eaf1fa;color:#173b69}.danger{background:#fff0f1;color:#a52836}.hidden{display:none!important}.msg{margin:12px 0;color:var(--red);min-height:22px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:25px}.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.toolbar .search{max-width:360px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:780px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#edf2f8;font-size:12px;font-weight:700}.pill.pago{background:#e5f5ed;color:var(--green)}.pill.rejeitado{background:#fff0f1;color:var(--red)}.pill.em_validacao,.pill.comprovativo_recebido{background:#fff4df;color:var(--amber)}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}.empty{text-align:center;padding:35px;color:var(--muted)}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.foot{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}.wrap{margin:16px auto}.top{padding:18px 5vw}}
+</style></head>
+<body>
+<header class="top"><small>Audenia Soluções Auto · Secretaria</small><h1>Painel Financeiro</h1><p>Gestão de inscrições, comprovativos e validação de pagamentos.</p></header>
+<main class="wrap">
+<section id="login" class="panel login"><h2>Entrar na área administrativa</h2><p class="muted">Acesso reservado à equipa autorizada da Audenia.</p>
+<form id="loginForm"><label class="field"><span>E-mail</span><input id="email" type="email" autocomplete="username" required></label><label class="field"><span>Palavra-passe</span><input id="password" type="password" autocomplete="current-password" required></label><button id="loginBtn" type="submit">Iniciar sessão</button><div id="loginMsg" class="msg" role="status"></div></form></section>
+<section id="dashboard" class="hidden">
+<div class="headrow" style="margin-bottom:16px"><div><h2 style="margin:0">Visão geral</h2><div id="who" class="muted"></div></div><div class="actions"><button class="secondary" id="refreshBtn">Actualizar</button><button class="danger" id="logoutBtn">Terminar sessão</button></div></div>
+<div class="stats"><div class="stat"><span>Total de inscrições</span><strong id="sInscricoes">0</strong></div><div class="stat"><span>Pagamentos pendentes</span><strong id="sPendentes">0</strong></div><div class="stat"><span>Comprovativos recebidos</span><strong id="sComprovativos">0</strong></div><div class="stat"><span>Pagamentos aprovados</span><strong id="sTotal">0 Kz</strong></div></div>
+<section class="panel"><div class="toolbar"><div><h2 style="margin:0">Pagamentos e inscrições</h2><div class="muted">Confira o comprovativo antes de validar.</div></div><input id="search" class="search" type="search" placeholder="Pesquisar nome, código ou telefone"></div>
+<div class="tablewrap"><table><thead><tr><th>Aluno / curso</th><th>Valor</th><th>Método</th><th>Estado</th><th>Comprovativo</th><th>Acções</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">A carregar…</td></tr></tbody></table></div><div id="tableMsg" class="msg" role="status"></div></section>
+</section></main><footer class="foot">© 2026 Audenia Soluções Auto · Área administrativa protegida</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://ugdovbneolooyuyghcex.supabase.co";
+const SUPABASE_KEY="sb_publishable_yYnDFKg59Z3H7kmhdNuynw_CJa895al";
+const BUCKET="comprovativos-financeiros",db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,records=[];
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("pt-AO",{maximumFractionDigits:2}).format(Number(n||0))+" Kz",date=v=>v?new Date(v).toLocaleDateString("pt-AO"):"—";
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=s=>({pendente:"Pendente",comprovativo_recebido:"Comprovativo recebido",em_validacao:"Em validação",pago:"Pago",rejeitado:"Rejeitado",confirmada:"Confirmada",rejeitada:"Rejeitada"}[s]||s||"—");
+function msg(id,t){$(id).textContent=t||""}
+function showLogin(){$("login").classList.remove("hidden");$("dashboard").classList.add("hidden")}
+async function startSession(session){
+ currentUser=session?.user||null;if(!currentUser){showLogin();return}
+ const role=currentUser.app_metadata?.role;
+ if(!["admin","secretaria"].includes(role)){await db.auth.signOut();showLogin();msg("loginMsg","Acesso não autorizado. O administrador deve atribuir o perfil admin ou secretaria.");return}
+ $("who").textContent=(currentUser.email||"Utilizador")+" · "+role;$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");await loadData();
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){msg("loginMsg","Não foi possível iniciar sessão. Verifique os dados ou contacte o administrador.");return}msg("loginMsg","");await startSession(data.session)});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;showLogin()});
+$("refreshBtn").addEventListener("click",loadData);$("search").addEventListener("input",renderRows);
+async function loadData(){
+ msg("tableMsg","A actualizar dados…");
+ const {data,error}=await db.from("pagamentos").select("id,inscricao_id,valor_kz,metodo,referencia,data_pagamento,estado,validado_por,validado_em,motivo_rejeicao,criado_em,inscricoes(nome_completo,codigo,telefone,curso,estado),comprovativos(id,caminho_storage,nome_ficheiro,enviado_em)").order("criado_em",{ascending:false});
+ if(error){msg("tableMsg","Erro ao consultar pagamentos: "+error.message);return}
+ records=data||[];const {count}=await db.from("inscricoes").select("id",{count:"exact",head:true});
+ $("sInscricoes").textContent=count??0;$("sPendentes").textContent=records.filter(x=>["pendente","em_validacao"].includes(x.estado)).length;$("sComprovativos").textContent=records.filter(x=>x.comprovativos?.length).length;
+ $("sTotal").textContent=money(records.filter(x=>x.estado==="pago").reduce((a,x)=>a+Number(x.valor_kz||0),0));msg("tableMsg","");renderRows();
+}
+function renderRows(){
+ const term=$("search").value.trim().toLowerCase(),filtered=records.filter(p=>{const i=p.inscricoes||{};return [i.nome_completo,i.codigo,i.telefone,i.curso,p.referencia].some(v=>String(v||"").toLowerCase().includes(term))});
+ if(!filtered.length){$("rows").innerHTML='<tr><td colspan="6" class="empty">Não existem pagamentos para apresentar.</td></tr>';return}
+ $("rows").innerHTML=filtered.map(p=>{const i=p.inscricoes||{},c=(p.comprovativos||[])[0],state=safe(p.estado),can=["pendente","comprovativo_recebido","em_validacao"].includes(p.estado);
+ return '<tr><td><strong>'+safe(i.nome_completo||"Inscrição")+'</strong><div class="muted">'+safe(i.codigo||"")+' · '+safe(i.telefone||"")+'</div><div class="muted">'+safe(i.curso||"")+'</div></td><td>'+money(p.valor_kz)+'</td><td>'+safe(p.metodo)+'</td><td><span class="pill '+state+'">'+safe(label(p.estado))+'</span><div class="muted">'+date(p.criado_em)+'</div></td><td>'+(c?'<button class="secondary" data-proof="'+safe(c.caminho_storage)+'">Ver comprovativo</button><div class="muted">'+safe(c.nome_ficheiro||"Ficheiro")+'</div>':'<span class="muted">Ainda não enviado</span>')+'</td><td>'+(can?'<div class="actions"><button data-approve="'+p.id+'">Aprovar</button><button class="danger" data-reject="'+p.id+'">Rejeitar</button></div>':'<span class="muted">Sem acções</span>')+'</td></tr>'}).join("");
+ $("rows").querySelectorAll("[data-proof]").forEach(b=>b.addEventListener("click",()=>openProof(b.dataset.proof)));
+ $("rows").querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approve(b.dataset.approve)));
+ $("rows").querySelectorAll("[data-reject]").forEach(b=>b.addEventListener("click",()=>reject(b.dataset.reject)));
+}
+async function openProof(path){const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,90);if(error){msg("tableMsg","Não foi possível abrir o comprovativo: "+error.message);return}window.open(data.signedUrl,"_blank","noopener,noreferrer")}
+async function setPayment(id,newState,reason=""){
+ const p=records.find(x=>x.id===id);if(!p)return;const stamp=new Date().toISOString();
+ const {error}=await db.from("pagamentos").update({estado:newState,validado_por:currentUser.id,validado_em:stamp,motivo_rejeicao:reason||null,atualizado_em:stamp}).eq("id",id);
+ if(error){msg("tableMsg","Não foi possível actualizar o pagamento: "+error.message);return}
+ const {error:insError}=await db.from("inscricoes").update({estado:newState==="pago"?"confirmada":"rejeitada",atualizado_em:stamp}).eq("id",p.inscricao_id);
+ if(insError){msg("tableMsg","Pagamento actualizado, mas a inscrição não foi actualizada. Contacte o administrador.");await loadData();return}
+ msg("tableMsg",newState==="pago"?"Pagamento aprovado e inscrição confirmada.":"Pagamento rejeitado e inscrição actualizada.");await loadData();
+}
+async function approve(id){const p=records.find(x=>x.id===id);if(!p)return;if(!(p.comprovativos||[]).length){msg("tableMsg","Não há comprovativo associado. Não aprove sem verificar o documento.");return}if(!confirm("Confirma que verificou o comprovativo e pretende marcar este pagamento como PAGO?"))return;await setPayment(id,"pago")}
+async function reject(id){const reason=prompt("Indique o motivo da rejeição:");if(!reason||!reason.trim())return;if(!confirm("Confirma a rejeição deste pagamento?"))return;await setPayment(id,"rejeitado",reason.trim())}
+db.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;showLogin()}});
+(async()=>{const {data}=await db.auth.getSession();if(data.session)await startSession(data.session);else showLogin()})();
+</script></body></html>
