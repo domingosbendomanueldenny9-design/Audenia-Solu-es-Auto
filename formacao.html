@@ -26,7 +26,17 @@
 <label for="mensagem">Mensagem (opcional)</label><textarea id="mensagem" name="mensagem" rows="3" maxlength="2000" placeholder="Escreva a sua dúvida..."></textarea>
 <button id="submit" type="submit">Enviar pedido de inscrição</button></form>
 <div id="status" class="status" role="status" aria-live="polite"></div>
-<p class="note">Este formulário regista um pedido de inscrição, não confirma matrícula nem pagamento. A equipa Audenia entrará em contacto para confirmar calendário, vagas e condições.</p></section></main><footer>© 2026 Audenia Soluções Auto · Angola</footer>
+<p class="note">Este formulário regista um pedido de inscrição, não confirma matrícula nem pagamento. A equipa Audenia entrará em contacto para confirmar calendário, vagas e condições.</p><section class="formbox" id="pagamentos" aria-labelledby="paymentTitle">
+<h2 id="paymentTitle">Métodos de pagamento</h2>
+<p>Depois de a secretaria confirmar a inscrição, o curso, o valor e as instruções de pagamento, poderá utilizar um dos métodos abaixo.</p>
+<div class="grid">
+ <article class="card"><h2>Express</h2><p class="price" style="font-size:22px">929 389 415</p><button type="button" class="copy-payment" data-copy="929389415">Copiar número Express</button></article>
+ <article class="card"><h2>Transferência bancária</h2><p class="price" style="font-size:19px;overflow-wrap:anywhere">000600008644279130188</p><button type="button" class="copy-payment" data-copy="000600008644279130188">Copiar IBAN</button></article>
+</div>
+<p id="copyStatus" class="status" role="status" aria-live="polite"></p>
+<div class="status" style="display:block"><strong>Envio do comprovativo</strong><br>Após efectuar o pagamento, envie o comprovativo pelo WhatsApp <a href="https://wa.me/244929389415?text=Ol%C3%A1%2C%20pretendo%20enviar%20o%20comprovativo%20de%20pagamento%20da%20forma%C3%A7%C3%A3o." target="_blank" rel="noopener">929 389 415</a>. Anexe o comprovativo na conversa para a secretaria validar.</div>
+<p class="note">Importante: enviar o comprovativo não confirma automaticamente o pagamento. A inscrição e o pagamento só ficam confirmados depois da validação pela Audenia. Não efectue transferências antes de receber a confirmação da secretaria.</p>
+</section></section></main><footer>© 2026 Audenia Soluções Auto · Angola</footer>
 <script>
 (function(){
  const SUPABASE_URL='https://ykseorzdpqvivnlgydeh.supabase.co';
@@ -60,6 +70,11 @@
      show('Não foi possível registar o pedido neste momento. Verifique a ligação e tente novamente. Se persistir, contacte a Audenia pelo WhatsApp 929 389 415.',true);
    }finally{submit.disabled=false;submit.textContent='Enviar pedido de inscrição';}
  });
+ document.querySelectorAll('.copy-payment').forEach(button=>button.addEventListener('click',async()=>{
+   const value=button.dataset.copy,copyStatus=document.getElementById('copyStatus');
+   try{await navigator.clipboard.writeText(value);copyStatus.textContent='Dados copiados. Pode colar no seu aplicativo de pagamento.';copyStatus.style.display='block';copyStatus.classList.remove('error');}
+   catch(error){copyStatus.textContent='Não foi possível copiar automaticamente. Seleccione e copie o número apresentado.';copyStatus.style.display='block';copyStatus.classList.add('error');}
+ }));
  loadCourses();
 })();
 </script></body></html>
