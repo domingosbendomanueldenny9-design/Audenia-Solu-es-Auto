@@ -91,6 +91,9 @@ td{line-height:1.45}
 
 /* FASE 3 — INDICADORES VISUAIS DA AUDENIA SOLUÇÕES AUTO */
 .chartbox{margin:18px 0 22px;padding:18px;border:1px solid #dce6f1;border-radius:15px;background:linear-gradient(145deg,#fff,#f5f9fd)}.chartbox h3{margin:0 0 4px;color:#102d50}.barlist{display:grid;gap:11px;margin-top:14px}.barrow{display:grid;grid-template-columns:125px minmax(45px,1fr) 28px;gap:10px;align-items:center;font-size:12px;color:#43566d}.bartrack{height:10px;background:#e4edf6;border-radius:20px;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#0756a8,#20bfae)}.barrow b{color:#0756a8;text-align:right}@media(max-width:520px){.chartbox{padding:14px}.barrow{grid-template-columns:105px minmax(35px,1fr) 24px;gap:7px}}
+
+/* FASE 4 — NAVEGAÇÃO E ACESSIBILIDADE */
+.admin-tabs{position:sticky;top:8px;z-index:25;display:flex;gap:8px;align-items:center;padding:9px;margin:18px 0;background:#fff;border:1px solid #dce6f1;border-radius:14px;box-shadow:0 8px 22px #102d5010;overflow-x:auto}.admin-tabs button{flex:0 0 auto;min-height:40px;border:1px solid transparent;border-radius:10px;padding:9px 15px;background:#edf4fa;color:#244666;font-weight:750;white-space:nowrap}.admin-tabs button.active{background:#102f52;color:#fff;box-shadow:0 4px 12px #102f5230}.admin-tabs button:focus-visible{outline:3px solid #19b9ad;outline-offset:2px}section[data-tab]{scroll-margin-top:85px}@media(max-width:700px){.admin-tabs{top:6px;margin:12px 0;padding:7px;gap:6px}.admin-tabs button{padding:9px 12px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -111,7 +114,7 @@ td{line-height:1.45}
 </div>
 <div class="chartbox"><h3>Indicadores por estado</h3><p class="muted">Gráficos calculados com os registos devolvidos pela base de dados.</p><div id="academicStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div>
 <div class="notice">Os valores apresentados vêm da base de dados. Nenhum cliente, inscrição ou pagamento de demonstração foi criado.</div>
-<nav>
+<nav aria-label="Secções administrativas" class="admin-tabs">
 <button class="active" data-target="applications">Inscrições</button><button data-target="courses">Formações</button><button data-target="students">Alunos</button><button data-target="finance">Financeiro</button>
 </nav>
 <section data-tab="applications" class="active"><div class="panel"><h2>Inscrições recebidas</h2><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Curso</th><th>Estado</th><th>Data</th></tr></thead><tbody id="applicationsRows"><tr><td colspan="5">A carregar…</td></tr></tbody></table></div></div></section>
