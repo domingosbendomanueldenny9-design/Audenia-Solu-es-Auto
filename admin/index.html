@@ -88,6 +88,9 @@ td{line-height:1.45}
  .table-wrap{border-radius:10px}
 }
 
+
+/* FASE 3 — INDICADORES VISUAIS DA AUDENIA SOLUÇÕES AUTO */
+.chartbox{margin:18px 0 22px;padding:18px;border:1px solid #dce6f1;border-radius:15px;background:linear-gradient(145deg,#fff,#f5f9fd)}.chartbox h3{margin:0 0 4px;color:#102d50}.barlist{display:grid;gap:11px;margin-top:14px}.barrow{display:grid;grid-template-columns:125px minmax(45px,1fr) 28px;gap:10px;align-items:center;font-size:12px;color:#43566d}.bartrack{height:10px;background:#e4edf6;border-radius:20px;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#0756a8,#20bfae)}.barrow b{color:#0756a8;text-align:right}@media(max-width:520px){.chartbox{padding:14px}.barrow{grid-template-columns:105px minmax(35px,1fr) 24px;gap:7px}}
 </style>
 </head>
 <body>
@@ -106,6 +109,7 @@ td{line-height:1.45}
 <div class="stat"><strong id="academicPaymentsCount">—</strong><span>Pagamentos de formação</span></div>
 
 </div>
+<div class="chartbox"><h3>Indicadores por estado</h3><p class="muted">Gráficos calculados com os registos devolvidos pela base de dados.</p><div id="academicStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div>
 <div class="notice">Os valores apresentados vêm da base de dados. Nenhum cliente, inscrição ou pagamento de demonstração foi criado.</div>
 <nav>
 <button class="active" data-target="applications">Inscrições</button><button data-target="courses">Formações</button><button data-target="students">Alunos</button><button data-target="finance">Financeiro</button>
@@ -126,6 +130,10 @@ const $=id=>document.getElementById(id);
 const fmt=v=>Number(v||0).toLocaleString('pt-AO')+' Kz';
 const date=v=>v?new Date(v).toLocaleDateString('pt-AO'):'—';
 const safe=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawBars(id,items){
+ const max=Math.max(1,...items.map(x=>x.count));
+ $(id).innerHTML=items.map(x=>'<div class="barrow"><span>'+safe(x.label)+'</span><div class="bartrack"><i style="width:'+Math.round(x.count/max*100)+'%"></i></div><b>'+x.count+'</b></div>').join('')||'<p class="muted">Sem registos para apresentar.</p>';
+}
 function rows(id,items,cols,empty){$(id).innerHTML=items.length?items.map(x=>'<tr>'+cols.map(c=>'<td>'+safe(c(x))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="8">'+empty+'</td></tr>'}
 function message(s,isError=false){$('dashboardMessage').textContent=s;$('dashboardMessage').className=isError?'error':''}
 async function showDashboard(session){
@@ -150,6 +158,9 @@ async function loadData(){
  rows('coursesRows',c.data||[],[x=>x.name,x=>x.duration, x=>fmt(x.monthly_fee_kz),x=>x.is_active?'Activo':'Inactivo'],'Ainda não existem formações.');
  rows('studentsRows',s.data||[],[x=>x.student_number,x=>x.full_name,x=>x.phone,x=>x.status],'Ainda não existem alunos registados.');
  rows('academicFinanceRows',p.data||[],[x=>date(x.reference_month),x=>fmt(x.amount_kz),x=>date(x.due_date),x=>x.status,x=>date(x.paid_at)],'Não existem pagamentos de formação registados.');
+ const appStates=['pendente','em_analise','aprovada','rejeitada','confirmada'];
+ const payStates=['pendente','pago','rejeitado','em_validacao'];
+ drawBars('academicStatusChart',[...appStates.map(k=>({label:'Inscr. '+k,count:(a.data||[]).filter(x=>x.status===k).length})),...payStates.map(k=>({label:'Pag. '+k,count:(p.data||[]).filter(x=>x.status===k).length}))]);
 
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='A validar acesso…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').textContent='Não foi possível entrar. Confirme o e-mail e a palavra-passe.';return}await showDashboard(data.session)});
