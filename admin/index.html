@@ -182,6 +182,7 @@ const $=id=>document.getElementById(id);
 const fmt=v=>Number(v||0).toLocaleString('pt-AO')+' Kz';
 const date=v=>v?new Date(v).toLocaleDateString('pt-AO'):'—';
 const safe=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusLabel=v=>({pending:'Pendente',under_review:'Em análise',accepted:'Aprovada',confirmed:'Confirmado',rejected:'Rejeitado'}[v]||v||'—');
 function phase7Months(items,dateField,amountField,statusField,paidValue,containerId){const now=new Date(),months=[];for(let n=5;n>=0;n--){const d=new Date(now.getFullYear(),now.getMonth()-n,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-AO',{month:'short',year:'2-digit'}),total:0,count:0});}for(const item of items){if(item[statusField]!==paidValue||!item[dateField])continue;const key=String(item[dateField]).slice(0,7),m=months.find(x=>x.key===key);if(m){m.total+=Number(item[amountField]||0);m.count++;}}const max=Math.max(1,...months.map(x=>x.total));document.getElementById(containerId).innerHTML=months.map(m=>'<div class="phase7-month"><span>'+m.label+'</span><div class="phase7-track"><i style="width:'+Math.round(m.total/max*100)+'%"></i></div><strong>'+m.total.toLocaleString('pt-AO')+' Kz</strong><small>'+m.count+' pagamento(s)</small></div>').join('');}
 function drawBars(id,items){
  const max=Math.max(1,...items.map(x=>x.count));
@@ -207,19 +208,19 @@ async function loadData(){
  const errs=[a,c,s,p].filter(x=>x.error);if(errs.length)message('Algumas informações não puderam ser carregadas. Verifique as permissões e políticas da base de dados.',true);
  $('applicationsCount').textContent=a.data?.length??'—';$('studentsCount').textContent=s.data?.length??'—';$('academicPaymentsCount').textContent=p.data?.length??'—';
  const names=Object.fromEntries((c.data||[]).map(x=>[x.id,x.name]));
- rows('applicationsRows',a.data||[],[x=>x.full_name,x=>x.phone,x=>names[x.course_id]||'Por associar',x=>x.status,x=>date(x.created_at)],'Ainda não existem inscrições.');
+ rows('applicationsRows',a.data||[],[x=>x.full_name,x=>x.phone,x=>names[x.course_id]||'Por associar',x=>statusLabel(x.status),x=>date(x.created_at)],'Ainda não existem inscrições.');
  rows('coursesRows',c.data||[],[x=>x.name,x=>x.duration, x=>fmt(x.monthly_fee_kz),x=>x.is_active?'Activo':'Inactivo'],'Ainda não existem formações.');
  rows('studentsRows',s.data||[],[x=>x.student_number,x=>x.full_name,x=>x.phone,x=>x.status],'Ainda não existem alunos registados.');
- rows('academicFinanceRows',p.data||[],[x=>date(x.reference_month),x=>fmt(x.amount_kz),x=>date(x.due_date),x=>x.status,x=>date(x.paid_at)],'Não existem pagamentos de formação registados.');
+ rows('academicFinanceRows',p.data||[],[x=>date(x.reference_month),x=>fmt(x.amount_kz),x=>date(x.due_date),x=>statusLabel(x.status),x=>date(x.paid_at)],'Não existem pagamentos de formação registados.');
  const payRows=p.data||[],paid=payRows.filter(x=>x.status==='confirmed'),monthKey=new Date().toISOString().slice(0,7);
  $('autoPaidTotal').textContent=fmt(paid.reduce((n,x)=>n+Number(x.amount_kz||0),0));
  $('autoPaidMonth').textContent=fmt(paid.filter(x=>String(x.paid_at||'').slice(0,7)===monthKey).reduce((n,x)=>n+Number(x.amount_kz||0),0));
  $('autoPendingTotal').textContent=payRows.filter(x=>x.status==='pending').length;
  $('autoDueTotal').textContent=payRows.filter(x=>x.status==='pending'&&x.due_date&&String(x.due_date).slice(0,10)<new Date().toISOString().slice(0,10)).length;
  phase7Months(payRows,'paid_at','amount_kz','status','confirmed','autoMonthlyRevenue');
- const appStates=['pendente','em_analise','aprovada','rejeitada','confirmada'];
- const payStates=['pendente','pago','rejeitado','em_validacao'];
- drawBars('academicStatusChart',[...appStates.map(k=>({label:'Inscr. '+k,count:(a.data||[]).filter(x=>x.status===k).length})),...payStates.map(k=>({label:'Pag. '+k,count:(p.data||[]).filter(x=>x.status===k).length}))]);
+ const appStates=[['pending','Pendente'],['under_review','Em análise'],['accepted','Aprovada'],['rejected','Rejeitada']];
+ const payStates=[['pending','Pagamento pendente'],['confirmed','Pagamento confirmado'],['rejected','Pagamento rejeitado']];
+ drawBars('academicStatusChart',[...appStates.map(([key,label])=>({label:'Inscrições · '+label,count:(a.data||[]).filter(x=>x.status===key).length})),...payStates.map(([key,label])=>({label,count:(p.data||[]).filter(x=>x.status===key).length}))]);
 
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='A validar acesso…';const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){$('loginMessage').textContent='Não foi possível entrar. Confirme o e-mail e a palavra-passe.';return}await showDashboard(data.session)});
