@@ -27,6 +27,38 @@ tbody tr:hover{background:#f7faff}
 .pill{white-space:nowrap}
 @media(max-width:600px){.top{padding:20px 5vw}.wrap{padding:0 12px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.panel{padding:15px}.toolbar .search{max-width:none;width:100%}.headrow{align-items:flex-start}}
 
+
+/* FASE 2 — PAINEL FINANCEIRO: LEITURA E ACÇÕES */
+.stats{align-items:stretch}
+.stat{position:relative;overflow:hidden;min-height:112px}
+.stat:after{content:"";position:absolute;right:-22px;bottom:-35px;width:95px;height:95px;border:1px solid #d7a83f55;border-radius:50%;box-shadow:0 0 0 12px #d7a83f0c,0 0 0 25px #d7a83f08}
+.stat span,.stat strong{position:relative;z-index:1}
+.stat strong{display:block;margin-top:7px;letter-spacing:-.035em}
+.toolbar{align-items:flex-end}
+.toolbar>div{min-width:210px}
+.toolbar .search{min-height:44px;border-radius:11px}
+.toolbar .search:focus{outline:3px solid #d7a83f33;border-color:#c99a32}
+.tablewrap{border:1px solid #e1e8ef;border-radius:13px}
+th{position:sticky;top:0;z-index:2}
+tbody tr{transition:background .15s}
+td{line-height:1.45}
+.actions button{min-height:36px}
+.pill{border:1px solid transparent}
+.pill.pago{border-color:#b9e5ce}
+.pill.rejeitado{border-color:#f1c6ca}
+.pill.em_validacao,.pill.comprovativo_recebido{border-color:#f0d9a8}
+#tableMsg{padding:8px 0}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{min-height:98px}
+ .toolbar{align-items:stretch}
+ .toolbar>div{min-width:0}
+ .toolbar .search{max-width:none;width:100%}
+ .actions{gap:6px}
+ .actions button{flex:1}
+}
+@media(max-width:390px){.stats{grid-template-columns:1fr}.stat{min-height:80px}}
+
 </style>
 </head>
 <body>
