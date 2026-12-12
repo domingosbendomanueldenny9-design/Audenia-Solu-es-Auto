@@ -79,13 +79,19 @@ td{line-height:1.45}
 <div class="phase6-monthly"><div class="stat"><strong id="financePaidTotal">—</strong><span>Total aprovado · registos carregados</span></div><div class="stat"><strong id="financePaidMonth">—</strong><span>Valor aprovado neste mês</span></div><div class="stat"><strong id="financePendingAmount">—</strong><span>Valor ainda não aprovado</span></div><div class="stat"><strong id="financePaidCount">—</strong><span>Pagamentos aprovados</span></div></div><div class="phase7-chart"><h3>Histórico de receitas aprovadas · últimos 6 meses</h3><p class="muted">Agrupamento pela data de validação dos pagamentos aprovados.</p><div id="financeMonthlyRevenue"></div></div><div class="chartbox"><h3>Distribuição dos pagamentos</h3><p class="muted">Resumo visual calculado a partir dos pagamentos carregados.</p><div id="financeStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div>
 <section class="panel" id="finance-records"><div class="toolbar"><div><h2 style="margin:0">Pagamentos e inscrições</h2><div class="muted">Confira o comprovativo antes de validar.</div></div><input id="search" class="search" type="search" placeholder="Pesquisar nome, código ou telefone"></div><div class="phase5-filters"><select id="statusFilter" aria-label="Filtrar por estado"><option value="">Todos os estados</option><option value="pendente">Pendente</option><option value="comprovativo_recebido">Comprovativo recebido</option><option value="em_validacao">Em validação</option><option value="pago">Pago</option><option value="rejeitado">Rejeitado</option></select><input id="dateFrom" type="date" aria-label="Data inicial"><input id="dateTo" type="date" aria-label="Data final"></div><div class="phase5-actions"><button type="button" class="secondary" id="financeCsv">Exportar CSV</button><button type="button" class="secondary" id="financePrint">Imprimir relatório</button></div>
 <div class="tablewrap"><table><thead><tr><th>Aluno / curso</th><th>Valor</th><th>Método</th><th>Estado</th><th>Comprovativo</th><th>Acções</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">A carregar…</td></tr></tbody></table></div><div id="tableMsg" class="msg" role="status"></div></section>
+
+<div class="panel" id="auto-expenses"><h2>Despesas e resultado mensal · Audenia Soluções Auto</h2><p class="muted">Registos exclusivos dos serviços automóveis, formações e comercialização. Resultado = pagamentos aprovados menos despesas registadas.</p>
+<div class="field"><label for="autoExpenseMonth">Mês do relatório</label><input id="autoExpenseMonth" type="month"></div>
+<div class="phase6-monthly"><div class="stat"><strong id="autoExpenseRevenue">0 Kz</strong><span>Receitas aprovadas no mês</span></div><div class="stat"><strong id="autoExpenseTotal">0 Kz</strong><span>Despesas registadas no mês</span></div><div class="stat"><strong id="autoExpenseProfit">0 Kz</strong><span>Resultado do mês</span></div></div>
+<form id="autoExpenseForm"><div class="phase5-filters"><label class="field"><span>Descrição da despesa</span><input id="autoExpenseDesc" required minlength="3" maxlength="180" placeholder="Ex.: compra de material de oficina"></label><label class="field"><span>Categoria</span><select id="autoExpenseCategory" required><option>Renda e instalações</option><option>Transporte e combustível</option><option>Material e ferramentas</option><option>Internet e comunicações</option><option>Salários e serviços</option><option>Marketing</option><option>Manutenção</option><option>Outros</option></select></label><label class="field"><span>Valor (Kz)</span><input id="autoExpenseValue" type="number" min="1" step="0.01" required></label><label class="field"><span>Data da despesa</span><input id="autoExpenseDate" type="date" required></label></div><label class="field"><span>Observações (opcional)</span><input id="autoExpenseNotes" maxlength="500"></label><button type="submit">Registar despesa</button><div id="autoExpenseMsg" class="msg" role="status"></div></form>
+<div class="tablewrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody id="autoExpenseRows"><tr><td colspan="4">A carregar despesas…</td></tr></tbody></table></div><div class="phase5-actions"><button type="button" class="secondary" id="autoExpenseCsv">Exportar despesas CSV</button><button type="button" class="secondary" id="autoExpensePrint">Imprimir despesas</button></div></div>
 </section></main><footer class="foot">© 2026 Audenia Soluções Auto · Área administrativa protegida</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://ugdovbneolooyuyghcex.supabase.co";
 const SUPABASE_KEY="sb_publishable_yYnDFKg59Z3H7kmhdNuynw_CJa895al";
 const BUCKET="comprovativos-financeiros",db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,records=[];
+let currentUser=null,records=[],autoExpenseRows=[];
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("pt-AO",{maximumFractionDigits:2}).format(Number(n||0))+" Kz",date=v=>v?new Date(v).toLocaleDateString("pt-AO"):"—";
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const label=s=>({pendente:"Pendente",comprovativo_recebido:"Comprovativo recebido",em_validacao:"Em validação",pago:"Pago",rejeitado:"Rejeitado",confirmada:"Confirmada",rejeitada:"Rejeitada"}[s]||s||"—");
@@ -95,7 +101,7 @@ async function startSession(session){
  currentUser=session?.user||null;if(!currentUser){showLogin();return}
  const role=currentUser.app_metadata?.role;
  if(!["admin","secretaria"].includes(role)){await db.auth.signOut();showLogin();msg("loginMsg","Acesso não autorizado. O administrador deve atribuir o perfil admin ou secretaria.");return}
- $("who").textContent=(currentUser.email||"Utilizador")+" · "+role;$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");await loadData();
+ $("who").textContent=(currentUser.email||"Utilizador")+" · "+role;$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");await loadData();await loadAutoExpenses();
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBtn").disabled=true;msg("loginMsg","A autenticar…");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){msg("loginMsg","Não foi possível iniciar sessão. Verifique os dados ou contacte o administrador.");return}msg("loginMsg","");await startSession(data.session)});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();currentUser=null;showLogin()});
@@ -115,6 +121,26 @@ async function loadData(){
  phase7Months(paidRows,'validado_em','valor_kz','estado','pago','financeMonthlyRevenue');
  msg("tableMsg","");renderFinanceChart();renderRows();
 }
+
+function autoExpenseMonth(){return $('autoExpenseMonth').value||new Date().toISOString().slice(0,7)}
+function renderAutoExpenses(){
+ const month=autoExpenseMonth(),items=autoExpenseRows.filter(x=>String(x.data_despesa).slice(0,7)===month);
+ const revenue=records.filter(x=>x.estado==='pago'&&String(x.validado_em||x.data_pagamento||'').slice(0,7)===month).reduce((s,x)=>s+Number(x.valor_kz||0),0);
+ const expenses=items.reduce((s,x)=>s+Number(x.valor_kz||0),0);
+ $('autoExpenseRevenue').textContent=money(revenue);$('autoExpenseTotal').textContent=money(expenses);$('autoExpenseProfit').textContent=money(revenue-expenses);
+ $('autoExpenseRows').innerHTML=items.length?items.map(x=>'<tr><td>'+date(x.data_despesa)+'</td><td>'+safe(x.descricao)+'</td><td>'+safe(x.categoria)+'</td><td>'+money(x.valor_kz)+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">Não existem despesas neste mês.</td></tr>';
+}
+async function loadAutoExpenses(){
+ const {data,error}=await db.from('despesas_operacionais').select('id,descricao,categoria,valor_kz,data_despesa,observacoes,criado_em').order('data_despesa',{ascending:false});
+ if(error){msg('autoExpenseMsg','Não foi possível carregar despesas: '+error.message);return}
+ autoExpenseRows=data||[];renderAutoExpenses();
+}
+$('autoExpenseMonth').value=new Date().toISOString().slice(0,7);$('autoExpenseDate').value=new Date().toISOString().slice(0,10);
+$('autoExpenseMonth').addEventListener('change',renderAutoExpenses);
+$('autoExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;msg('autoExpenseMsg','A registar despesa…');const payload={descricao:$('autoExpenseDesc').value.trim(),categoria:$('autoExpenseCategory').value,valor_kz:Number($('autoExpenseValue').value),data_despesa:$('autoExpenseDate').value,observacoes:$('autoExpenseNotes').value.trim()||null};const {error}=await db.from('despesas_operacionais').insert(payload);btn.disabled=false;if(error){msg('autoExpenseMsg','Erro ao registar despesa: '+error.message);return}msg('autoExpenseMsg','Despesa registada com sucesso.');$('autoExpenseForm').reset();$('autoExpenseDate').value=new Date().toISOString().slice(0,10);await loadAutoExpenses()});
+$('autoExpenseCsv').addEventListener('click',()=>{const month=autoExpenseMonth(),items=autoExpenseRows.filter(x=>String(x.data_despesa).slice(0,7)===month),rows=[['Data','Descrição','Categoria','Valor Kz'],...items.map(x=>[x.data_despesa,x.descricao,x.categoria,x.valor_kz])],csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.href=u;a.download='despesas-audenia-solucoes-auto-'+month+'.csv';a.click();URL.revokeObjectURL(u)});
+$('autoExpensePrint').addEventListener('click',()=>window.print());
+
 function phase7Months(items,dateField,amountField,statusField,paidValue,containerId){const now=new Date(),months=[];for(let n=5;n>=0;n--){const d=new Date(now.getFullYear(),now.getMonth()-n,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-AO',{month:'short',year:'2-digit'}),total:0,count:0});}for(const item of items){if(item[statusField]!==paidValue||!item[dateField])continue;const key=String(item[dateField]).slice(0,7),m=months.find(x=>x.key===key);if(m){m.total+=Number(item[amountField]||0);m.count++;}}const max=Math.max(1,...months.map(x=>x.total));document.getElementById(containerId).innerHTML=months.map(m=>'<div class="phase7-month"><span>'+m.label+'</span><div class="phase7-track"><i style="width:'+Math.round(m.total/max*100)+'%"></i></div><strong>'+m.total.toLocaleString('pt-AO')+' Kz</strong><small>'+m.count+' pagamento(s)</small></div>').join('');}
 function renderFinanceChart(){
  const states=[['pendente','Pendentes'],['comprovativo_recebido','Comprovativo recebido'],['em_validacao','Em validação'],['pago','Pagos'],['rejeitado','Rejeitados']];
