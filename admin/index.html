@@ -155,6 +155,9 @@ body{overflow-x:hidden}
 </div>
 <div id="dashboard" class="hidden">
 <h1>Visão geral</h1><p class="muted">Gestão do site principal — Formação, inscrições e finanças.</p>
+<nav aria-label="Secções administrativas" class="admin-tabs">
+<button class="active" data-target="applications">Inscrições</button><button data-target="courses">Formações</button><button data-target="students">Alunos</button><button data-target="finance">Financeiro</button>
+</nav>
 <div class="grid">
 <div class="stat"><strong id="applicationsCount">—</strong><span>Inscrições recebidas</span></div>
 <div class="stat"><strong id="studentsCount">—</strong><span>Alunos registados</span></div>
@@ -163,9 +166,7 @@ body{overflow-x:hidden}
 </div>
 <div class="chartbox"><h3>Indicadores por estado</h3><p class="muted">Gráficos calculados com os registos devolvidos pela base de dados.</p><div id="academicStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div>
 <div class="notice">Os valores apresentados vêm da base de dados. Nenhum cliente, inscrição ou pagamento de demonstração foi criado.</div>
-<nav aria-label="Secções administrativas" class="admin-tabs">
-<button class="active" data-target="applications">Inscrições</button><button data-target="courses">Formações</button><button data-target="students">Alunos</button><button data-target="finance">Financeiro</button>
-</nav>
+
 <section data-tab="applications" class="active"><div class="panel"><h2>Inscrições recebidas</h2><div class="phase5-tools"><input id="autoAppsSearch" type="search" placeholder="Pesquisar nome, telefone ou curso..." aria-label="Pesquisar nome, telefone ou curso"><button type="button" class="btn secondary" id="autoAppsCsv">Exportar CSV</button><button type="button" class="btn secondary" id="autoAppsPrint">Imprimir</button></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Curso</th><th>Estado</th><th>Data</th></tr></thead><tbody id="applicationsRows"><tr><td colspan="5">A carregar…</td></tr></tbody></table></div></div></section>
 <section data-tab="courses"><div class="panel"><h2>Formações publicadas</h2><div class="phase5-tools"><input id="autoCoursesSearch" type="search" placeholder="Pesquisar nome do curso..." aria-label="Pesquisar nome do curso"><button type="button" class="btn secondary" id="autoCoursesCsv">Exportar CSV</button><button type="button" class="btn secondary" id="autoCoursesPrint">Imprimir</button></div><div class="table-wrap"><table><thead><tr><th>Curso</th><th>Duração</th><th>Mensalidade</th><th>Estado</th></tr></thead><tbody id="coursesRows"></tbody></table></div></div></section>
 <section data-tab="students"><div class="panel"><h2>Alunos registados</h2><div class="phase5-tools"><input id="autoStudentsSearch" type="search" placeholder="Pesquisar nome, número ou telefone..." aria-label="Pesquisar nome, número ou telefone"><button type="button" class="btn secondary" id="autoStudentsCsv">Exportar CSV</button><button type="button" class="btn secondary" id="autoStudentsPrint">Imprimir</button></div><div class="table-wrap"><table><thead><tr><th>N.º</th><th>Nome</th><th>Telefone</th><th>Estado</th></tr></thead><tbody id="studentsRows"></tbody></table></div></div></section>
