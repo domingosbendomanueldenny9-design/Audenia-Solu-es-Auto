@@ -165,8 +165,8 @@ async function loadData(){
  const payRows=p.data||[],paid=payRows.filter(x=>x.status==='confirmed'),monthKey=new Date().toISOString().slice(0,7);
  $('autoPaidTotal').textContent=fmt(paid.reduce((n,x)=>n+Number(x.amount_kz||0),0));
  $('autoPaidMonth').textContent=fmt(paid.filter(x=>String(x.paid_at||'').slice(0,7)===monthKey).reduce((n,x)=>n+Number(x.amount_kz||0),0));
- $('autoPendingTotal').textContent=payRows.filter(x=>['pendente','em_validacao'].includes(x.status)).length;
- $('autoDueTotal').textContent=payRows.filter(x=>x.status!=='pago'&&x.due_date&&String(x.due_date).slice(0,10)<new Date().toISOString().slice(0,10)).length;
+ $('autoPendingTotal').textContent=payRows.filter(x=>x.status==='pending').length;
+ $('autoDueTotal').textContent=payRows.filter(x=>x.status==='pending'&&x.due_date&&String(x.due_date).slice(0,10)<new Date().toISOString().slice(0,10)).length;
  phase7Months(payRows,'paid_at','amount_kz','status','confirmed','autoMonthlyRevenue');
  const appStates=['pendente','em_analise','aprovada','rejeitada','confirmada'];
  const payStates=['pendente','pago','rejeitado','em_validacao'];
