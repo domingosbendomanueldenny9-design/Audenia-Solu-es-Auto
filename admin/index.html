@@ -61,6 +61,33 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #13b8
 @media(max-width:700px){main{margin:20px auto;padding:0 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:14px}.panel{padding:16px;border-radius:15px}nav{margin:16px -2px}nav button{padding:10px 13px;font-size:13px}header{padding:15px 14px}}
 @media(max-width:390px){.grid{grid-template-columns:1fr}}
 
+
+/* FASE 2 — NAVEGAÇÃO E ORGANIZAÇÃO ADMINISTRATIVA */
+#dashboard>h1{display:flex;align-items:center;gap:11px}
+#dashboard>h1:before{content:"";width:5px;height:29px;background:#13b8ad;border-radius:8px}
+#dashboard>.grid{align-items:stretch}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-22px;bottom:-32px;width:94px;height:94px;border:1px solid #13b8ad35;border-radius:50%;box-shadow:0 0 0 12px #13b8ad0b,0 0 0 25px #13b8ad08}
+.stat strong,.stat span{position:relative;z-index:1}
+nav{position:sticky;top:76px;z-index:20;padding:9px;background:#ffffffed;border:1px solid #dce5ee;border-radius:14px;box-shadow:0 8px 22px #152a420d;backdrop-filter:blur(12px)}
+nav button{flex:0 0 auto}
+section[data-tab] .panel h2{padding-bottom:12px;border-bottom:1px solid #e7edf2}
+section[data-tab] .panel h2:before{content:"";display:inline-block;width:4px;height:19px;margin-right:9px;border-radius:8px;background:#13b8ad;vertical-align:-4px}
+.table-wrap{box-shadow:inset 0 1px #fff}
+th{position:sticky;top:0;z-index:2}
+td{line-height:1.45}
+.notice{display:flex;gap:10px;align-items:flex-start}
+.notice:before{content:"i";display:grid;place-items:center;flex:0 0 21px;height:21px;border-radius:50%;background:#13b8ad;color:#fff;font-weight:800}
+#dashboardMessage{padding:10px 12px;border-radius:9px;background:#e9f8f6;min-height:20px}
+#dashboardMessage.error{background:#fff0ef;padding:10px 12px}
+@media(max-width:700px){
+ nav{top:65px;margin-left:-2px;margin-right:-2px;padding:7px;gap:6px}
+ nav button{font-size:12px;padding:9px 11px}
+ #dashboard>h1{font-size:24px}
+ .stat:after{width:72px;height:72px}
+ .table-wrap{border-radius:10px}
+}
+
 </style>
 </head>
 <body>
