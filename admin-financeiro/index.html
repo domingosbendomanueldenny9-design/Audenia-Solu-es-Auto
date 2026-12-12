@@ -59,6 +59,9 @@ td{line-height:1.45}
 }
 @media(max-width:390px){.stats{grid-template-columns:1fr}.stat{min-height:80px}}
 
+
+/* FASE 3 — GRÁFICO DE ESTADOS FINANCEIROS */
+.chartbox{margin:0 0 18px;padding:18px;background:#fff;border:1px solid #e1e8ef;border-radius:15px}.chartbox h3{margin:0 0 4px;color:#102b4d}.barlist{display:grid;gap:12px;margin-top:14px}.barrow{display:grid;grid-template-columns:145px minmax(45px,1fr) 28px;align-items:center;gap:10px;font-size:12px;color:#53647a}.bartrack{height:10px;border-radius:20px;background:#edf1f6;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1257a6,#d7a83f)}.barrow b{text-align:right;color:#1257a6}@media(max-width:520px){.chartbox{padding:14px}.barrow{grid-template-columns:120px minmax(35px,1fr) 24px;gap:7px}}
 </style>
 </head>
 <body>
@@ -69,6 +72,7 @@ td{line-height:1.45}
 <section id="dashboard" class="hidden">
 <div class="headrow" style="margin-bottom:16px"><div><h2 style="margin:0">Visão geral</h2><div id="who" class="muted"></div></div><div class="actions"><button class="secondary" id="refreshBtn">Actualizar</button><button class="danger" id="logoutBtn">Terminar sessão</button></div></div>
 <div class="stats"><div class="stat"><span>Total de inscrições</span><strong id="sInscricoes">0</strong></div><div class="stat"><span>Pagamentos pendentes</span><strong id="sPendentes">0</strong></div><div class="stat"><span>Comprovativos recebidos</span><strong id="sComprovativos">0</strong></div><div class="stat"><span>Pagamentos aprovados</span><strong id="sTotal">0 Kz</strong></div></div>
+<div class="chartbox"><h3>Distribuição dos pagamentos</h3><p class="muted">Resumo visual calculado a partir dos pagamentos carregados.</p><div id="financeStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div>
 <section class="panel"><div class="toolbar"><div><h2 style="margin:0">Pagamentos e inscrições</h2><div class="muted">Confira o comprovativo antes de validar.</div></div><input id="search" class="search" type="search" placeholder="Pesquisar nome, código ou telefone"></div>
 <div class="tablewrap"><table><thead><tr><th>Aluno / curso</th><th>Valor</th><th>Método</th><th>Estado</th><th>Comprovativo</th><th>Acções</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">A carregar…</td></tr></tbody></table></div><div id="tableMsg" class="msg" role="status"></div></section>
 </section></main><footer class="foot">© 2026 Audenia Soluções Auto · Área administrativa protegida</footer>
@@ -98,7 +102,13 @@ async function loadData(){
  if(error){msg("tableMsg","Erro ao consultar pagamentos: "+error.message);return}
  records=data||[];const {count}=await db.from("inscricoes").select("id",{count:"exact",head:true});
  $("sInscricoes").textContent=count??0;$("sPendentes").textContent=records.filter(x=>["pendente","em_validacao"].includes(x.estado)).length;$("sComprovativos").textContent=records.filter(x=>x.comprovativos?.length).length;
- $("sTotal").textContent=money(records.filter(x=>x.estado==="pago").reduce((a,x)=>a+Number(x.valor_kz||0),0));msg("tableMsg","");renderRows();
+ $("sTotal").textContent=money(records.filter(x=>x.estado==="pago").reduce((a,x)=>a+Number(x.valor_kz||0),0));msg("tableMsg","");renderFinanceChart();renderRows();
+}
+function renderFinanceChart(){
+ const states=[['pendente','Pendentes'],['comprovativo_recebido','Comprovativo recebido'],['em_validacao','Em validação'],['pago','Pagos'],['rejeitado','Rejeitados']];
+ const items=states.map(([key,label])=>({label,count:records.filter(x=>x.estado===key).length}));
+ const max=Math.max(1,...items.map(x=>x.count));
+ $('financeStatusChart').innerHTML=items.map(x=>'<div class="barrow"><span>'+x.label+'</span><div class="bartrack"><i style="width:'+Math.round(x.count/max*100)+'%"></i></div><b>'+x.count+'</b></div>').join('');
 }
 function renderRows(){
  const term=$("search").value.trim().toLowerCase(),filtered=records.filter(p=>{const i=p.inscricoes||{};return [i.nome_completo,i.codigo,i.telefone,i.curso,p.referencia].some(v=>String(v||"").toLowerCase().includes(term))});
